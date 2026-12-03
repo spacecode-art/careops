@@ -13,5 +13,6 @@ Times are real, not rounded. All times are in EAT.
 | 12:30 | 13:30 | Public API | Added API settings, serializers, facility and service endpoints, public appointment submission, API tests, and ADR 0004. |
 | 13:35 | 14:30 | Health and metrics | Added liveness and readiness endpoints, Prometheus metrics wiring, health/metrics tests, and ADR 0005. |
 | 14:40 | 16:36 | Docker | Added and validated the Dockerfile and Compose setup; built and started the app, database, and migration services; checked container health, migrations, readiness, and metrics; verified the app runs as a non-root user with a read-only filesystem and no `.env` in the image; tested readiness and liveness while PostgreSQL was stopped; seeded demo data and created a local superuser. |
+| 17:24 | 18:42 | Terraform infrastructure baseline | Provisioned the VPC, EC2 host, security group, and Elastic IP; checked DNS and the Nginx landing page; verified cloud-init completion, firewall rules, and SSH hardening over SSH; confirmed port 8000 was not reachable from my client. |
 
-**Total so far:** 10 hours 34 minutes (634 minutes).
+**Total so far:** 11 hours 52 minutes (712 minutes).

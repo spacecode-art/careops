@@ -52,3 +52,22 @@ I did not use a spec framework. I wrote the project brief first, then worked tas
   ```
 
   The web container ran as `uid=10001(app)`, and `/app` contained the application files but no `.env` file. The write attempt failed because the filesystem is read-only. Docker reported the `careops-web:local` image at 189 MB. When I stopped PostgreSQL, readiness returned HTTP 503 with the database check marked as failed, while liveness stayed at HTTP 200. After restarting PostgreSQL, the metrics check counted 442 Django HTTP metric series. `docker compose down` removed the containers and network while retaining the database volume because I did not pass `-v`.
+
+### Task 3 / Task 5
+- Used for: drafting the Terraform network and EC2 baseline, cloud-init host setup, and the security decisions recorded in ADR 0007.
+- Checked by me: I ran these checks against the provisioned host and domain:
+
+  ```sh
+  dig +short careops.tawira.co.ke
+  curl -i http://careops.tawira.co.ke/
+  terraform output
+  # On the EC2 host over SSH:
+  whoami
+  sudo cloud-init status --wait
+  sudo ufw status verbose
+  sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin'
+  # From my local machine:
+  nc -vz -w3 108.132.135.151 8000
+  ```
+
+  DNS resolved to the EC2 public address, and the domain returned HTTP 200 from Nginx. The page was the static host landing page created by cloud-init, so this verifies the host and Nginx baseline, not deployment of the Django app. I connected as `ubuntu`; cloud-init reported `done`; UFW was active with incoming traffic denied by default, SSH rate-limited, and ports 80 and 443 allowed. `sshd -T` showed password authentication and root login are disabled. My external connection check to port 8000 timed out, so the app port was not reachable from my client. Terraform output provided the instance's public IP and SSH command.

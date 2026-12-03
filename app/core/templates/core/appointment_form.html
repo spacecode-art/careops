@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Request an appointment{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="h3 mb-1">Request an appointment</h1>
+  <p class="text-muted">This is a demonstration. Requests are not real bookings.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for field in form %}{% include "core/_field.html" %}{% endfor %}
+    <button class="btn btn-brand" type="submit">Send request</button>
+  </form>
+</div></div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/appointment.js' %}"></script>{% endblock %}

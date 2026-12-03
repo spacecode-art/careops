@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}
+{% block title %}Request received{% endblock %}
+{% block content %}
+<div class="alert alert-success" role="status">
+  <h1 class="h4">Thank you, {{ appointment.full_name }}.</h1>
+  <p class="mb-0">Your request for <strong>{{ appointment.service.name }}</strong> at
+  <strong>{{ appointment.facility.name }}</strong> on {{ appointment.preferred_date }} was received.
+  Its status is <strong>{{ appointment.get_status_display }}</strong>.</p>
+</div>
+<a href="{% url 'home' %}" class="btn btn-outline-secondary">Back to home</a>
+{% endblock %}

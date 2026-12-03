@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero rounded-3 p-5 mb-5">
+  <h1 class="display-5 fw-bold">Find care, request an appointment.</h1>
+  <p class="lead">Browse healthcare facilities and the services they offer, then send a request in a minute.</p>
+  <a class="btn btn-light me-2" href="{% url 'facility_list' %}">Explore facilities</a>
+  <a class="btn btn-outline-light" href="{% url 'service_list' %}">Explore services</a>
+</section>
+
+<section class="mb-5">
+  <h2 class="h4 mb-3">Featured facilities</h2>
+  <div class="row row-cols-1 row-cols-md-3 g-3">
+    {% for facility in featured_facilities %}{% include "core/_facility_card.html" %}
+    {% empty %}<p class="text-muted">No facilities yet.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="mb-5">
+  <h2 class="h4 mb-3">Popular services</h2>
+  {% for name in popular_services %}
+    <a class="btn btn-outline-secondary btn-sm me-1 mb-1" href="{% url 'facility_list' %}?service={{ name|urlencode }}">{{ name }}</a>
+  {% endfor %}
+</section>
+
+<section>
+  <h2 class="h4 mb-3">How it works</h2>
+  <div class="row g-3">
+    <div class="col-md-4"><h3 class="h6">1. Browse</h3><p class="text-muted">Search facilities by name or place, or by service.</p></div>
+    <div class="col-md-4"><h3 class="h6">2. Request</h3><p class="text-muted">Pick a facility, a service and a preferred date.</p></div>
+    <div class="col-md-4"><h3 class="h6">3. Confirmation</h3><p class="text-muted">Staff review your request and update its status.</p></div>
+  </div>
+</section>
+{% endblock %}

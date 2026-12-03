@@ -1,0 +1,5 @@
+<div class="mb-3">
+  <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if not field.field.required %} (optional){% endif %}</label>
+  {{ field }}
+  {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>{% endif %}
+</div>

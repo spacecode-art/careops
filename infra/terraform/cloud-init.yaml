@@ -1,0 +1,58 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+
+packages:
+  - nginx
+  - ufw
+  - unattended-upgrades
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-careops-hardening.conf
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      MaxAuthTries 3
+
+  - path: /etc/nginx/conf.d/00-hardening.conf
+    permissions: "0644"
+    content: |
+      server_tokens off;
+
+  - path: /var/www/html/index.html
+    permissions: "0644"
+    content: |
+      <!doctype html>
+      <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>CareOps host</title>
+        <style>
+          body { font-family: system-ui, sans-serif; background: #f0fdfa; color: #134e4a;
+                 display: grid; place-items: center; min-height: 100vh; margin: 0; }
+          main { max-width: 32rem; padding: 2rem; }
+          h1 { color: #0f766e; }
+        </style>
+      </head>
+      <body>
+        <main>
+          <h1>CareOps</h1>
+          <p>This server is provisioned with Terraform and configured at first boot with cloud-init.</p>
+          <p>The application is deployed here by the CI/CD pipeline. A demonstration project, with no real data.</p>
+        </main>
+      </body>
+      </html>
+
+runcmd:
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw limit 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+  - sshd -t && systemctl restart ssh
+  - systemctl enable --now nginx
+  - systemctl reload nginx

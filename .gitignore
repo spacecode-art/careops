@@ -6,3 +6,6 @@ __pycache__/
 .terraform/
 *.pem
 staticfiles/
+*.tfvars
+!terraform.tfvars.example
+tfplan

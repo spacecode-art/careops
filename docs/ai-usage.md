@@ -30,7 +30,7 @@ I did not use a spec framework. I wrote the project brief first, then worked tas
   Opened `/admin/` and manually added a facility with a department, a service, and an appointment. I also checked the health and monitoring endpoints locally: both liveness and readiness returned HTTP 200 while PostgreSQL was running. After stopping the database container, readiness returned HTTP 503 with the database check marked as failed, while liveness still returned HTTP 200. I started the database container again and fetched `/metrics`; the response included Prometheus Python runtime and process metrics.
 
 ### Task 2
-- Used for: drafting the Dockerfile and Compose setup, and comparing worker and container security options.
+- Used for: drafting the Dockerfile and Compose setup, comparing worker and container security options, and creating the README architecture diagram in Mermaid syntax.
 - Checked by me: From `app/`, I ran these commands to validate and start the Compose stack, inspect its security settings, and check health and metrics:
 
   ```sh

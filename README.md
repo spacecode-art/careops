@@ -8,8 +8,8 @@ The app is deliberately small. This repo is my DevOps assessment for Savannah In
 
 | Task | What | Where | Status |
 |---|---|---|---|
-| 1 | Version control, web app + database | `app/`, git history | In progress |
-| 2 | Docker | `docker/` | Done |
+| 1 | Version control, web app + database | `app/`, git history | Done |
+| 2 | Docker | `docker/`, `docker-compose.yml` | Done |
 | 3 | EC2, SSH, static IP, Nginx, cloud-init | `infra/ansible/` | Not started |
 | 4 | S3 storage and access control | `infra/` | Not started |
 | 5 | Infrastructure as code (Terraform) | `infra/terraform/` | Not started |
@@ -40,6 +40,53 @@ Or from the repository root with Docker Compose, which starts the app and Postgr
     docker compose up -d --build
     docker compose exec web python manage.py seed_demo
 
+
+## Architecture
+
+Teal boxes exist today. Grey dashed boxes are planned and get updated as each task is finished.
+
+```mermaid
+flowchart LR
+    visitor["Visitor"]
+    dev["Developer"]
+
+    subgraph github["GitHub"]
+        repo["Repository"]
+        ci["Actions pipeline<br/>test, build, scan, deploy"]
+    end
+
+    subgraph aws["AWS eu-west-1, provisioned by Terraform"]
+        s3[("S3<br/>release artifacts")]
+        subgraph vpc["VPC, public subnet, security group"]
+            subgraph ec2["EC2 Ubuntu, Elastic IP, configured by Ansible"]
+                nginx["Nginx<br/>TLS and rate limiting"]
+                web["web container<br/>Gunicorn and Django :8000"]
+                db[("PostgreSQL container")]
+                prom["Prometheus"]
+                graf["Grafana"]
+            end
+        end
+    end
+
+    dev -->|"push, pull request"| repo
+    repo --> ci
+    ci -->|"OIDC role"| s3
+    ci -->|"deploy over SSH"| ec2
+    ec2 -.->|"pull artifact"| s3
+    visitor -->|"HTTPS"| nginx
+    nginx -->|"127.0.0.1:8000"| web
+    web --> db
+    prom -->|"scrape /metrics"| web
+    graf --> prom
+
+    classDef built fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    classDef planned fill:#f3f4f6,stroke:#9ca3af,stroke-dasharray:4 3,color:#374151
+    class web,db,repo built
+    class nginx,prom,graf,s3,ci,visitor,dev planned
+```
+
+Only Nginx can reach the app, through `127.0.0.1:8000`. The database is never published to the host, and `/metrics` is scraped from inside the host and not proxied to the internet (ADR 0005, ADR 0006).
+
 ## How I work in this repo
 
 - `main` is protected. Every change goes through a short-lived branch and a pull request.
@@ -49,7 +96,7 @@ Or from the repository root with Docker Compose, which starts the app and Postgr
 
 ## Docs
 
-- `docs/adr/` architecture decision records
+- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design)
 - `docs/ai-usage.md` where and how I used AI, per task
 - `docs/timeline.md` time actually spent
 - `docs/runbook.md` incident response (Task 7)

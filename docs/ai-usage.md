@@ -13,5 +13,5 @@ I did not use a spec framework. I wrote the project brief first, then worked tas
 
 ### Task 1
 - Used for: scaffolding the Django project, the environment-based settings, the AWS role and its policy.
-- Checked by me: [fill in what you tested or changed]
+- Checked by me: reviewed the Django scaffold, environment-based settings, and pinned dependencies. Confirmed that the example environment file defines the settings consumed by the app. The core app is still a scaffold: it has no facility models or application routes yet, so I am not claiming those features are implemented. No automated test run is recorded for Task 1.
 

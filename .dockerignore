@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.env
+.env.*
+!.env.example
+**/__pycache__
+**/*.pyc
+**/staticfiles
+*.pem
+*.tfstate*
+.terraform
+infra
+monitoring
+docs
+*.md

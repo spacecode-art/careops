@@ -12,5 +12,6 @@ Times are real, not rounded. All times are in EAT.
 | 11:43 | 12:23 | Public site | Added server-rendered home, facility, service, and appointment pages; appointment form validation; demo seed command; templates and static assets; view tests; and ADR 0003. |
 | 12:30 | 13:30 | Public API | Added API settings, serializers, facility and service endpoints, public appointment submission, API tests, and ADR 0004. |
 | 13:35 | 14:30 | Health and metrics | Added liveness and readiness endpoints, Prometheus metrics wiring, health/metrics tests, and ADR 0005. |
+| 14:40 | 16:36 | Docker | Added and validated the Dockerfile and Compose setup; built and started the app, database, and migration services; checked container health, migrations, readiness, and metrics; verified the app runs as a non-root user with a read-only filesystem and no `.env` in the image; tested readiness and liveness while PostgreSQL was stopped; seeded demo data and created a local superuser. |
 
-**Total so far:** 8 hours 38 minutes (518 minutes).
+**Total so far:** 10 hours 34 minutes (634 minutes).

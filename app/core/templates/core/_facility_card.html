@@ -1,0 +1,15 @@
+<div class="col">
+  <article class="card h-100 shadow-sm">
+    <div class="card-body">
+      <h3 class="h5 card-title">
+        <a class="stretched-link text-decoration-none" href="{% url 'facility_detail' facility.pk %}">{{ facility.name }}</a>
+      </h3>
+      <p class="text-muted small mb-2">{{ facility.location }}</p>
+      <p>{{ facility.description|truncatewords:25 }}</p>
+      {% for dept in facility.departments.all %}
+        <span class="badge text-bg-light border">{{ dept.name }}</span>
+        {% for s in dept.services.all %}<span class="badge badge-service">{{ s.name }}</span>{% endfor %}
+      {% endfor %}
+    </div>
+  </article>
+</div>

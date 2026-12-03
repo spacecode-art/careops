@@ -12,6 +12,20 @@ I did not use a spec framework. I wrote the project brief first, then worked tas
 - Decided by me: AWS, Django + PostgreSQL, the CareOps idea, region.
 
 ### Task 1
-- Used for: scaffolding the Django project, the environment-based settings, the AWS role and its policy.
-- Checked by me: reviewed the Django scaffold, environment-based settings, and pinned dependencies. Confirmed that the example environment file defines the settings consumed by the app. The core app is still a scaffold: it has no facility models or application routes yet, so I am not claiming those features are implemented. No automated test run is recorded for Task 1.
+- Used for: Django scaffold and environment-based settings; models, admin and model tests; public views, templates, appointment form, seed command and view tests; the AWS deployer role and policy.
+- Wrong or incomplete: the first Git flow I was given committed straight to `main` with no remote. I rejected it and required one branch per feature with pull requests.
+- Checked by me: From the repository root, ran the following commands; migrations, checks, tests, and demo-data seeding succeeded:
+
+  ```text
+  cd app
+  python manage.py makemigrations core
+  python manage.py migrate
+  python manage.py check
+  python manage.py test
+  python manage.py createsuperuser  # local only
+  python manage.py seed_demo
+  python manage.py runserver
+  ```
+
+  Opened `/admin/` and manually added a facility with a department, a service, and an appointment.
 

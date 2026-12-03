@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% block title %}{{ facility.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'facility_list' %}">Facilities</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ facility.name }}</li>
+</ol></nav>
+<h1 class="h3">{{ facility.name }}</h1>
+<p class="text-muted">{{ facility.location }}</p>
+<p>{{ facility.description }}</p>
+<p class="small">
+  {% if facility.phone %}Phone: {{ facility.phone }}{% endif %}
+  {% if facility.email %} · Email: <a href="mailto:{{ facility.email }}">{{ facility.email }}</a>{% endif %}
+</p>
+
+<h2 class="h5 mt-4">Departments and services</h2>
+{% for dept in facility.departments.all %}
+  <div class="card mb-3"><div class="card-body">
+    <h3 class="h6">{{ dept.name }}</h3>
+    {% if dept.description %}<p class="small text-muted">{{ dept.description }}</p>{% endif %}
+    <ul class="list-unstyled mb-0">
+      {% for s in dept.services.all %}
+        <li class="d-flex justify-content-between border-top py-2">
+          <span>{{ s.name }}</span>
+          <a class="btn btn-sm btn-brand" href="{% url 'appointment_request' %}?facility={{ facility.pk }}&service={{ s.pk }}">Request</a>
+        </li>
+      {% empty %}<li class="text-muted">No active services.</li>{% endfor %}
+    </ul>
+  </div></div>
+{% empty %}<p class="text-muted">No departments listed.</p>{% endfor %}
+{% endblock %}

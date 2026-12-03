@@ -76,6 +76,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {"default": env.db("DATABASE_URL")}
 DATABASES["default"]["ENGINE"] = "django_prometheus.db.backends.postgresql"
 DATABASES["default"]["CONN_MAX_AGE"] = 60
+DATABASES["default"].setdefault("OPTIONS", {})["connect_timeout"] = 5
 
 
 # Password validation

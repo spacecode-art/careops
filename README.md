@@ -9,7 +9,7 @@ The app is deliberately small. This repo is my DevOps assessment for Savannah In
 | Task | What | Where | Status |
 |---|---|---|---|
 | 1 | Version control, web app + database | `app/`, git history | In progress |
-| 2 | Docker | `docker/` | Not started |
+| 2 | Docker | `docker/` | Done |
 | 3 | EC2, SSH, static IP, Nginx, cloud-init | `infra/ansible/` | Not started |
 | 4 | S3 storage and access control | `infra/` | Not started |
 | 5 | Infrastructure as code (Terraform) | `infra/terraform/` | Not started |
@@ -33,6 +33,12 @@ Needs Python 3.11+ and Docker (for Postgres).
       -e POSTGRES_USER=careops -e POSTGRES_PASSWORD=careops -e POSTGRES_DB=careops \
       postgres:16-alpine
     cd app && python manage.py migrate && python manage.py runserver
+
+Or from the repository root with Docker Compose, which starts the app and PostgreSQL and runs migrations before the app starts:
+
+    cp .env.example .env    # set a real DJANGO_SECRET_KEY
+    docker compose up -d --build
+    docker compose exec web python manage.py seed_demo
 
 ## How I work in this repo
 

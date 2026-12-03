@@ -12,7 +12,7 @@ I did not use a spec framework. I wrote the project brief first, then worked tas
 - Decided by me: AWS, Django + PostgreSQL, the CareOps idea, region.
 
 ### Task 1
-- Used for: Django scaffold and environment-based settings; models, admin and model tests; public views, templates, appointment form, seed command and view tests; the AWS deployer role and policy.
+- Used for: Django scaffold and environment-based settings; models, admin and model tests; public views, templates, appointment form, seed command and view tests; the AWS deployer role and policy; health endpoints, metrics wiring and their tests.
 - Wrong or incomplete: the first Git flow I was given committed straight to `main` with no remote. I rejected it and required one branch per feature with pull requests.
 - Checked by me: From the repository root, ran the following commands; migrations, checks, tests, and demo-data seeding succeeded:
 
@@ -27,5 +27,5 @@ I did not use a spec framework. I wrote the project brief first, then worked tas
   python manage.py runserver
   ```
 
-  Opened `/admin/` and manually added a facility with a department, a service, and an appointment.
+  Opened `/admin/` and manually added a facility with a department, a service, and an appointment. I also checked the health and monitoring endpoints locally: both liveness and readiness returned HTTP 200 while PostgreSQL was running. After stopping the database container, readiness returned HTTP 503 with the database check marked as failed, while liveness still returned HTTP 200. I started the database container again and fetched `/metrics`; the response included Prometheus Python runtime and process metrics.
 

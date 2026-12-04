@@ -1,0 +1,71 @@
+- name: Install certbot
+  ansible.builtin.apt:
+    name: [certbot, python3-certbot-nginx]
+
+- name: Remove the default site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Write rate-limit zones
+  ansible.builtin.copy:
+    dest: /etc/nginx/conf.d/10-careops-limits.conf
+    mode: "0644"
+    content: |
+      limit_req_zone $binary_remote_addr zone=careops_general:10m rate=10r/s;
+      limit_req_zone $binary_remote_addr zone=careops_forms:10m rate=1r/s;
+  notify: Reload nginx
+
+- name: Write shared proxy settings
+  ansible.builtin.copy:
+    dest: /etc/nginx/careops-proxy.conf
+    mode: "0644"
+    content: |
+      proxy_pass http://127.0.0.1:8000;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_read_timeout 30s;
+  notify: Reload nginx
+
+- name: Check whether a certificate already exists
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ domain }}/fullchain.pem"
+  register: cert
+
+- name: Write the site (HTTP only until a certificate exists)
+  ansible.builtin.template:
+    src: careops.conf.j2
+    dest: /etc/nginx/sites-available/careops.conf
+    mode: "0644"
+  vars:
+    tls_enabled: "{{ cert.stat.exists }}"
+  notify: Reload nginx
+
+- name: Enable the site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/careops.conf
+    dest: /etc/nginx/sites-enabled/careops.conf
+    state: link
+  notify: Reload nginx
+
+- name: Reload now, so the HTTP challenge can be served
+  ansible.builtin.meta: flush_handlers
+
+- name: Obtain certificate (issue only, nginx config stays ours)
+  ansible.builtin.command:
+    cmd: >
+      certbot certonly --nginx -d {{ domain }} --non-interactive --agree-tos
+      -m {{ certbot_email }}
+    creates: "/etc/letsencrypt/live/{{ domain }}/fullchain.pem"
+
+- name: Write the final site with TLS
+  ansible.builtin.template:
+    src: careops.conf.j2
+    dest: /etc/nginx/sites-available/careops.conf
+    mode: "0644"
+  vars:
+    tls_enabled: true
+  notify: Reload nginx

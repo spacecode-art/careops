@@ -1,0 +1,6 @@
+- name: Configure CareOps host
+  hosts: web
+  roles:
+    - docker
+    - nginx
+    - app

@@ -1,0 +1,45 @@
+{% if tls_enabled %}
+server {
+    listen 80;
+    listen [::]:80;
+    server_name {{ domain }};
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name {{ domain }};
+
+    ssl_certificate     /etc/letsencrypt/live/{{ domain }}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/{{ domain }}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:ssl:10m;
+    ssl_session_timeout 1d;
+{% else %}
+server {
+    listen 80;
+    listen [::]:80;
+    server_name {{ domain }};
+{% endif %}
+
+    client_max_body_size 1m;
+
+    # Prometheus scrapes the app directly on the host. It is never exposed here.
+    location = /metrics { return 404; }
+
+    location /api/appointments/ {
+        limit_req zone=careops_forms burst=5 nodelay;
+        include /etc/nginx/careops-proxy.conf;
+    }
+
+    location /appointments/new/ {
+        limit_req zone=careops_forms burst=5 nodelay;
+        include /etc/nginx/careops-proxy.conf;
+    }
+
+    location / {
+        limit_req zone=careops_general burst=20 nodelay;
+        include /etc/nginx/careops-proxy.conf;
+    }
+}

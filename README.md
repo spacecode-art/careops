@@ -10,9 +10,9 @@ The app is deliberately small. This repo is my DevOps assessment for Savannah In
 |---|---|---|---|
 | 1 | Version control, web app + database | `app/`, git history | Done |
 | 2 | Docker | `docker/`, `docker-compose.yml` | Done |
-| 3 | EC2, SSH, static IP, Nginx, cloud-init | `infra/ansible/` | Not started |
+| 3 | EC2, SSH, static IP, Nginx, cloud-init | `infra/terraform/`, `infra/ansible/` | Done |
 | 4 | S3 storage and access control | `infra/` | Not started |
-| 5 | Infrastructure as code (Terraform) | `infra/terraform/` | Not started |
+| 5 | Infrastructure as code (Terraform) | `infra/terraform/` | Done |
 | 6 | CI/CD with GitHub Actions | `.github/workflows/` | Not started |
 | 7 | Monitoring, alerts, incident response | `monitoring/`, `docs/runbook.md` | Not started |
 | Bonus | KVM virtual machine | `docs/` | Not started |
@@ -39,6 +39,23 @@ Or from the repository root with Docker Compose, which starts the app and Postgr
     cp .env.example .env    # set a real DJANGO_SECRET_KEY
     docker compose up -d --build
     docker compose exec web python manage.py seed_demo
+
+## Deploy to the server
+
+Terraform creates the host and its networking; Ansible installs Docker, configures Nginx, and deploys the app. Set the required Terraform values, then apply the infrastructure and point the domain's A record to the resulting Elastic IP:
+
+    cd infra/terraform
+    cp terraform.tfvars.example terraform.tfvars   # set admin_cidr and ssh_public_key
+    terraform init && terraform apply
+    # point the DNS A record at the public IP from terraform output
+    cd ../ansible
+    cp inventory.ini.example inventory.ini         # set the host IP
+    ansible-galaxy collection install -r requirements.yml
+    cp group_vars/all/secrets.yml.example group_vars/all/secrets.yml
+    # Set a generated Django secret key and a strong PostgreSQL password
+    ansible-playbook site.yml
+
+The app is served at <https://careops.tawira.co.ke>. Run `terraform destroy` when the host is not needed; a later apply may assign a different Elastic IP, so update DNS if it changes.
 
 
 ## Architecture
@@ -81,11 +98,11 @@ flowchart LR
 
     classDef built fill:#ccfbf1,stroke:#0f766e,color:#134e4a
     classDef planned fill:#f3f4f6,stroke:#9ca3af,stroke-dasharray:4 3,color:#374151
-    class web,db,repo built
-    class nginx,prom,graf,s3,ci,visitor,dev planned
+    class web,db,repo,nginx,visitor,dev built
+    class prom,graf,s3,ci planned
 ```
 
-Only Nginx can reach the app, through `127.0.0.1:8000`. The database is never published to the host, and `/metrics` is scraped from inside the host and not proxied to the internet (ADR 0005, ADR 0006).
+Nginx reaches the app through `127.0.0.1:8000`; the database is not published to the host. Nginx returns 404 for public `/metrics` requests. Prometheus scraping is planned (ADR 0005, ADR 0006).
 
 ## How I work in this repo
 
@@ -96,7 +113,7 @@ Only Nginx can reach the app, through `127.0.0.1:8000`. The database is never pu
 
 ## Docs
 
-- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design)
+- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design, 0007 infrastructure baseline, 0008 Ansible and TLS)
 - `docs/ai-usage.md` where and how I used AI, per task
 - `docs/timeline.md` time actually spent
 - `docs/runbook.md` incident response (Task 7)

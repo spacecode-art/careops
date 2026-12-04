@@ -1,15 +1,15 @@
 # AI usage
 
-I used Claude (Anthropic) as a pairing assistant throughout. I ran every command myself, reviewed every file before committing, and made the final calls. This file is updated after each task.
+I used Claude (Anthropic) to speed up implementation and troubleshoot issues. I set the project direction and architecture, reviewed suggestions, made the final decisions, and ran the checks recorded below.
 
 ## How the work ran
-I did not use a spec framework. I wrote the project brief first, then worked task by task: ask for a plan, build one feature on its own branch, review the diff, open a pull request. Claude proposed code and configuration; I executed it and reported back what happened.
+I defined the project brief and architecture, then worked task by task on separate branches. Claude helped accelerate implementation; I reviewed and integrated the changes, ran checks, and recorded the results.
 
 ## Per task
 
 ### Planning
-- Used for: turning the assessment into one connected pipeline (app, container, VM, storage, IaC, CI/CD, monitoring), and trimming the app scope.
-- Decided by me: AWS, Django + PostgreSQL, the CareOps idea, region.
+- Led by me: defined the project scope and architecture across the app, containers, infrastructure, CI/CD, and monitoring.
+- My decisions: AWS, Django + PostgreSQL, the CareOps idea, and the region.
 
 ### Task 1
 - Used for: Django scaffold and environment-based settings; models, admin and model tests; public views, templates, appointment form, seed command and view tests; the AWS deployer role and policy; health endpoints, metrics wiring and their tests.
@@ -54,7 +54,7 @@ I did not use a spec framework. I wrote the project brief first, then worked tas
   The web container ran as `uid=10001(app)`, and `/app` contained the application files but no `.env` file. The write attempt failed because the filesystem is read-only. Docker reported the `careops-web:local` image at 189 MB. When I stopped PostgreSQL, readiness returned HTTP 503 with the database check marked as failed, while liveness stayed at HTTP 200. After restarting PostgreSQL, the metrics check counted 442 Django HTTP metric series. `docker compose down` removed the containers and network while retaining the database volume because I did not pass `-v`.
 
 ### Task 3 / Task 5
-- Used for: drafting the Terraform network and EC2 baseline, cloud-init host setup, and the security decisions recorded in ADR 0007.
+- Used for: drafting the Terraform and cloud-init baseline, plus Ansible setup for Docker, Nginx/TLS, and app deployment.
 - Checked by me: I ran these checks against the provisioned host and domain:
 
   ```sh
@@ -71,3 +71,8 @@ I did not use a spec framework. I wrote the project brief first, then worked tas
   ```
 
   DNS resolved to the EC2 public address, and the domain returned HTTP 200 from Nginx. The page was the static host landing page created by cloud-init, so this verifies the host and Nginx baseline, not deployment of the Django app. I connected as `ubuntu`; cloud-init reported `done`; UFW was active with incoming traffic denied by default, SSH rate-limited, and ports 80 and 443 allowed. `sshd -T` showed password authentication and root login are disabled. My external connection check to port 8000 timed out, so the app port was not reachable from my client. Terraform output provided the instance's public IP and SSH command.
+
+### Ansible deployment
+- Used for: drafting the Docker, Nginx, and app roles, including TLS setup and the two-pass Nginx template.
+- Problems found and corrected: Ansible initially did not load the secrets variables; check mode did not exercise the full deployment; `$` in the Django key needed escaping for Compose; and Certbot and Ansible both tried to manage the Nginx site file. Ansible now owns the site configuration, and Certbot uses `certonly` to issue certificates.
+- Checked by me: `ansible-playbook site.yml` completed with `ok=21 changed=2 failed=0`; the app readiness task succeeded. I checked the live endpoints: HTTP redirected to HTTPS (301), the HTTPS home page returned HTTP/2 200, `/metrics` returned 404 from Nginx, and `/health/ready/` reported the database as `ok`.

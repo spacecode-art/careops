@@ -15,4 +15,10 @@ Times are real, not rounded. All times are in EAT.
 | 14:40 | 16:36 | Docker | Added and validated the Dockerfile and Compose setup; built and started the app, database, and migration services; checked container health, migrations, readiness, and metrics; verified the app runs as a non-root user with a read-only filesystem and no `.env` in the image; tested readiness and liveness while PostgreSQL was stopped; seeded demo data and created a local superuser. |
 | 17:24 | 18:42 | Terraform infrastructure baseline | Provisioned the VPC, EC2 host, security group, and Elastic IP; checked DNS and the Nginx landing page; verified cloud-init completion, firewall rules, and SSH hardening over SSH; confirmed port 8000 was not reachable from my client. |
 
-**Total so far:** 11 hours 52 minutes (712 minutes).
+## 2026-12-04
+
+| Start | End | Task | What I did |
+|---|---|---|---|
+| 15:00 | 20:39 | Ansible deployment and docs | Deployed Docker, Nginx, and the Django app with Ansible; verified HTTP redirects to HTTPS, the site returns HTTP/2 200, `/metrics` is blocked, and readiness reports the database is healthy. Updated and reviewed the README deployment steps, AI-use notes, and ADR 0008. |
+
+**Total through 2026-12-04:** 17 hours 31 minutes (1,051 minutes).

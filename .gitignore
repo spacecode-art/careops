@@ -9,3 +9,5 @@ staticfiles/
 *.tfvars
 !terraform.tfvars.example
 tfplan
+infra/ansible/inventory.ini
+infra/ansible/group_vars/all/secrets.yml

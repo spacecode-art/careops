@@ -1,0 +1,41 @@
+- name: Create app directory
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    mode: "0750"
+
+- name: Copy source for the image build
+  ansible.posix.synchronize:
+    src: "{{ playbook_dir }}/../../"
+    dest: "{{ app_dir }}/"
+    rsync_opts:
+      - "--no-perms"
+      - "--exclude=.git"
+      - "--exclude=.venv"
+      - "--exclude=.env"
+      - "--exclude=infra"
+      - "--exclude=*.tfstate*"
+      - "--exclude=*.pem"
+
+- name: Write environment file
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ app_dir }}/.env"
+    mode: "0600"
+  no_log: true
+
+- name: Build and start the stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dir }}"
+    build: always
+    state: present
+  register: stack
+
+- name: Wait for readiness
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8000/health/ready/
+    status_code: 200
+  register: ready
+  retries: 15
+  delay: 4
+  until: ready.status == 200

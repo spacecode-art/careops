@@ -20,5 +20,6 @@ Times are real, not rounded. All times are in EAT.
 | Start | End | Task | What I did |
 |---|---|---|---|
 | 15:00 | 20:39 | Ansible deployment and docs | Deployed Docker, Nginx, and the Django app with Ansible; verified HTTP redirects to HTTPS, the site returns HTTP/2 200, `/metrics` is blocked, and readiness reports the database is healthy. Updated and reviewed the README deployment steps, AI-use notes, and ADR 0008. |
+| 21:40 | 23:30 | Task 4: S3 artifact bucket | Provisioned the private, versioned S3 bucket; checked object hashes and encryption, confirmed anonymous access returned 403, and verified a presigned URL expired (200 before expiry, 403 afterward). Replaced a stale Terraform plan with a fresh plan. |
 
-**Total through 2026-12-04:** 17 hours 31 minutes (1,051 minutes).
+**Total through 2026-12-04:** 19 hours 21 minutes (1,161 minutes).

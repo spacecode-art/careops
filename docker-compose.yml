@@ -7,9 +7,9 @@ x-app: &app
   image: careops-web:local
   env_file: .env
   environment:
-    DJANGO_DEBUG: "False"
-    DJANGO_SECURE_COOKIES: "False"   # local runs over plain http
-    DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+    DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+    DJANGO_SECURE_COOKIES: ${DJANGO_SECURE_COOKIES:-False}
+    DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
     DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
 
 services:

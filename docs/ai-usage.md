@@ -76,3 +76,8 @@ I defined the project brief and architecture, then worked task by task on separa
 - Used for: drafting the Docker, Nginx, and app roles, including TLS setup and the two-pass Nginx template.
 - Problems found and corrected: Ansible initially did not load the secrets variables; check mode did not exercise the full deployment; `$` in the Django key needed escaping for Compose; and Certbot and Ansible both tried to manage the Nginx site file. Ansible now owns the site configuration, and Certbot uses `certonly` to issue certificates.
 - Checked by me: `ansible-playbook site.yml` completed with `ok=21 changed=2 failed=0`; the app readiness task succeeded. I checked the live endpoints: HTTP redirected to HTTPS (301), the HTTPS home page returned HTTP/2 200, `/metrics` returned 404 from Nginx, and `/health/ready/` reported the database as `ok`.
+
+### Task 4
+- Used for: Claude helped draft the Terraform bucket configuration and AWS CLI syntax for checking access, encryption, object hashes, and presigned URLs.
+- Checked by me: uploaded and downloaded artifact hashes matched; all four S3 Block Public Access settings were enabled; `head-object` showed `AES256` encryption; a direct unauthenticated object request returned 403; and a presigned URL returned 200 before its 20-second expiry, then 403 after waiting 25 seconds.
+- Issue encountered: Terraform reported that a saved plan was stale after the state changed. I discarded the old plan and generated a fresh one before continuing.

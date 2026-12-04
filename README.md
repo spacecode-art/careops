@@ -11,7 +11,7 @@ The app is deliberately small. This repo is my DevOps assessment for Savannah In
 | 1 | Version control, web app + database | `app/`, git history | Done |
 | 2 | Docker | `docker/`, `docker-compose.yml` | Done |
 | 3 | EC2, SSH, static IP, Nginx, cloud-init | `infra/terraform/`, `infra/ansible/` | Done |
-| 4 | S3 storage and access control | `infra/` | Not started |
+| 4 | S3 storage and access control | `infra/terraform/storage.tf` | Done |
 | 5 | Infrastructure as code (Terraform) | `infra/terraform/` | Done |
 | 6 | CI/CD with GitHub Actions | `.github/workflows/` | Not started |
 | 7 | Monitoring, alerts, incident response | `monitoring/`, `docs/runbook.md` | Not started |
@@ -98,8 +98,8 @@ flowchart LR
 
     classDef built fill:#ccfbf1,stroke:#0f766e,color:#134e4a
     classDef planned fill:#f3f4f6,stroke:#9ca3af,stroke-dasharray:4 3,color:#374151
-    class web,db,repo,nginx,visitor,dev built
-    class prom,graf,s3,ci planned
+    class web,db,repo,nginx,visitor,dev,s3 built
+    class prom,graf,ci planned
 ```
 
 Nginx reaches the app through `127.0.0.1:8000`; the database is not published to the host. Nginx returns 404 for public `/metrics` requests. Prometheus scraping is planned (ADR 0005, ADR 0006).
@@ -113,7 +113,7 @@ Nginx reaches the app through `127.0.0.1:8000`; the database is not published to
 
 ## Docs
 
-- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design, 0007 infrastructure baseline, 0008 Ansible and TLS)
+- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design, 0007 infrastructure baseline, 0008 Ansible and TLS, 0009 artifact bucket)
 - `docs/ai-usage.md` where and how I used AI, per task
 - `docs/timeline.md` time actually spent
 - `docs/runbook.md` incident response (Task 7)

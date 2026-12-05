@@ -1,2 +1,3 @@
 domain: careops.tawira.co.ke
 app_dir: /opt/careops
+artifacts_bucket: careops-artifacts-29ecf4e3

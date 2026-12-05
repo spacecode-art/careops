@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Deploys one release from S3. Run by SSM as root: careops-deploy <git sha>
+set -euo pipefail
+
+SHA="${1:?usage: careops-deploy <git sha>}"
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "refusing: not a full commit sha"; exit 2; }
+
+BUCKET="{{ artifacts_bucket }}"
+APP_DIR="{{ app_dir }}"
+AWS=/snap/bin/aws
+export AWS_DEFAULT_REGION=eu-west-1
+
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+
+$AWS s3 cp "s3://$BUCKET/releases/$SHA/" "$WORK/" --recursive --only-show-errors
+(cd "$WORK" && sha256sum -c careops-web.tar.gz.sha256)
+docker load -i "$WORK/careops-web.tar.gz"
+
+PREV=$(cat "$APP_DIR/.current" 2>/dev/null || true)
+install -m 0644 "$WORK/docker-compose.yml" "$APP_DIR/docker-compose.yml"
+cd "$APP_DIR"
+
+up()    { APP_TAG="$1" docker compose up -d --no-build; }
+ready() { for _ in $(seq 1 20); do curl -fs http://127.0.0.1:8000/health/ready/ >/dev/null && return 0; sleep 3; done; return 1; }
+
+if up "$SHA" && ready; then
+  echo "$SHA" > .current
+  docker image prune -af --filter "until=168h" >/dev/null
+  echo "deployed $SHA"
+else
+  echo "deploy of $SHA failed" >&2
+  if [ -n "$PREV" ]; then
+    echo "rolling back to $PREV" >&2
+    up "$PREV" || true
+  fi
+  exit 1
+fi

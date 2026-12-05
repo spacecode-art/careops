@@ -13,19 +13,19 @@ The app is deliberately small. This repo is my DevOps assessment for Savannah In
 | 3 | EC2, SSH, static IP, Nginx, cloud-init | `infra/terraform/`, `infra/ansible/` | Done |
 | 4 | S3 storage and access control | `infra/terraform/storage.tf` | Done |
 | 5 | Infrastructure as code (Terraform) | `infra/terraform/` | Done |
-| 6 | CI/CD with GitHub Actions | `.github/workflows/`, `infra/terraform/iam.tf` | In progress |
+| 6 | CI/CD with GitHub Actions | `.github/workflows/` | In progress (first workflow run pending) |
 | 7 | Monitoring, alerts, incident response | `monitoring/`, `docs/runbook.md` | Not started |
 | Bonus | KVM virtual machine | `docs/` | Not started |
 
 ## Stack
 
-Django 5.2, Django REST Framework, PostgreSQL, Gunicorn, Nginx, Docker, AWS (eu-west-1), Terraform, Ansible, GitHub Actions, Prometheus, Grafana.
+Django 5.2, Django REST Framework, PostgreSQL, Gunicorn, Nginx, Docker, AWS (eu-west-1), Terraform, Ansible, and GitHub Actions. Prometheus and Grafana monitoring is planned for Task 7; the app already exposes metrics.
 
 ## Run it locally
 
 Needs Python 3.11+ and Docker (for Postgres).
 
-    git clone git@github.com:<your-username>/careops.git && cd careops
+    git clone https://github.com/spacecode-art/careops.git && cd careops
     python3 -m venv .venv && source .venv/bin/activate
     pip install -r app/requirements.txt
     cp .env.example .env        # then put a real DJANGO_SECRET_KEY in it
@@ -42,12 +42,12 @@ Or from the repository root with Docker Compose, which starts the app and Postgr
 
 ## Deploy to the server
 
-Terraform creates the host and its networking; Ansible installs Docker, configures Nginx, and deploys the app. Set the required Terraform values, then apply the infrastructure and point the domain's A record to the resulting Elastic IP:
+Terraform creates the host and its networking. Ansible prepares the host, and GitHub Actions deploys the app. Set the required Terraform values, apply the infrastructure, and point the domain's A record to the resulting Elastic IP:
 
-Prerequisite: before the first Terraform apply, run `infra/iam/bootstrap-deployer.sh YOUR_IAM_USERNAME` once with your administrator's default AWS CLI profile, replacing the placeholder with your IAM user name. This creates the deployer role and its policy outside Terraform.
+Prerequisite: run `infra/iam/bootstrap-deployer.sh YOUR_IAM_USERNAME` once with your administrator's default AWS CLI profile, replacing the placeholder with your IAM user name. Configure Terraform's `careops` AWS profile to assume the resulting deployer role.
 
     cd infra/terraform
-    cp terraform.tfvars.example terraform.tfvars   # set admin_cidr and ssh_public_key
+    cp terraform.tfvars.example terraform.tfvars   # set admin_cidr, ssh_public_key, and github_repo
     terraform init && terraform apply
     # point the DNS A record at the public IP from terraform output
     cd ../ansible
@@ -56,6 +56,8 @@ Prerequisite: before the first Terraform apply, run `infra/iam/bootstrap-deploye
     cp group_vars/all/secrets.yml.example group_vars/all/secrets.yml
     # Set a generated Django secret key and a strong PostgreSQL password
     ansible-playbook site.yml
+
+Before deploying, set Ansible's `artifacts_bucket` to the bucket name from `terraform output`. Add the CI role ARN as the `AWS_ROLE_ARN` GitHub Actions secret, and set `INSTANCE_ID` and `ARTIFACTS_BUCKET` as repository variables. After Ansible prepares the host, merge a pull request into `main` to trigger deployment, or run `ci-cd` manually from the Actions tab on `main`.
 
 The app is served at <https://careops.tawira.co.ke>. Run `terraform destroy` when the host is not needed; a later apply may assign a different Elastic IP, so update DNS if it changes.
 
@@ -100,8 +102,8 @@ flowchart LR
 
     classDef built fill:#ccfbf1,stroke:#0f766e,color:#134e4a
     classDef planned fill:#f3f4f6,stroke:#9ca3af,stroke-dasharray:4 3,color:#374151
-    class web,db,repo,nginx,visitor,dev,s3 built
-    class prom,graf,ci planned
+    class web,db,repo,nginx,visitor,dev,s3,ci built
+    class prom,graf planned
 ```
 
 Nginx reaches the app through `127.0.0.1:8000`; the database is not published to the host. Nginx returns 404 for public `/metrics` requests. Prometheus scraping is planned (ADR 0005, ADR 0006).
@@ -115,7 +117,7 @@ Nginx reaches the app through `127.0.0.1:8000`; the database is not published to
 
 ## Docs
 
-- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design, 0007 infrastructure baseline, 0008 Ansible and TLS, 0009 artifact bucket, 0010 CI identity and SSM deploy channel)
+- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design, 0007 infrastructure baseline, 0008 Ansible and TLS, 0009 artifact bucket, 0010 CI identity and SSM deploy channel, 0011 CI/CD pipeline)
 - `docs/ai-usage.md` where and how I used AI, per task
 - `docs/timeline.md` time actually spent
-- `docs/runbook.md` incident response (Task 7)
+- `docs/runbook.md` incident response (planned for Task 7)

@@ -4,18 +4,10 @@
     state: directory
     mode: "0750"
 
-- name: Copy source for the image build
-  ansible.posix.synchronize:
-    src: "{{ playbook_dir }}/../../"
-    dest: "{{ app_dir }}/"
-    rsync_opts:
-      - "--no-perms"
-      - "--exclude=.git"
-      - "--exclude=.venv"
-      - "--exclude=.env"
-      - "--exclude=infra"
-      - "--exclude=*.tfstate*"
-      - "--exclude=*.pem"
+- name: Install the AWS CLI (snap, because Ubuntu 24.04 has no apt package)
+  ansible.builtin.command: snap install aws-cli --classic
+  args:
+    creates: /snap/bin/aws
 
 - name: Write environment file
   ansible.builtin.template:
@@ -24,18 +16,10 @@
     mode: "0600"
   no_log: true
 
-- name: Build and start the stack
-  community.docker.docker_compose_v2:
-    project_src: "{{ app_dir }}"
-    build: always
-    state: present
-  register: stack
-
-- name: Wait for readiness
-  ansible.builtin.uri:
-    url: http://127.0.0.1:8000/health/ready/
-    status_code: 200
-  register: ready
-  retries: 15
-  delay: 4
-  until: ready.status == 200
+- name: Install the deploy script
+  ansible.builtin.template:
+    src: careops-deploy.sh.j2
+    dest: /usr/local/bin/careops-deploy
+    owner: root
+    group: root
+    mode: "0750"

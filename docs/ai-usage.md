@@ -88,3 +88,15 @@ I defined the project brief and architecture, then worked task by task on separa
 - Problems understood: the initial `put-role-policy` and SSM permission checks exposed two limits: the deployer cannot edit its own IAM policy and lacked SSM read access, so I used my default user for policy changes. My first `describe-instance-information` query ran before `apply`, so it returned no instance. I also initially tried SSH to my own public IP instead of the EC2 host and corrected the target.
 - Checked by me: `terraform apply tfplan` completed with 7 added, 1 changed, and 0 destroyed; the instance ID stayed `i-001aed1c5dc6253f6`. After waiting 90 seconds, SSM reported the instance `Online`.
 - One thing I can explain: the OIDC `sub` condition binds role assumption to this repository's `main` branch, so a workflow from a fork or another branch cannot assume the CI role.
+
+### Task 6: CI/CD pipeline
+- Used for: Claude helped draft the GitHub Actions workflow that checks changes, builds and scans the image, then uploads and deploys it.
+- Checked by me: I set the `AWS_ROLE_ARN` secret and the `INSTANCE_ID` and `ARTIFACTS_BUCKET` variables. GitHub listed all three names. I have not yet recorded a successful workflow run.
+
+  ```sh
+  cd infra/terraform
+  gh secret set AWS_ROLE_ARN --body "$(terraform output -raw ci_role_arn)"
+  gh variable set INSTANCE_ID --body "$(terraform output -raw instance_id)"
+  gh variable set ARTIFACTS_BUCKET --body "$(terraform output -raw artifacts_bucket)"
+  gh secret list && gh variable list
+  ```

@@ -1,0 +1,121 @@
+name: ci-cd
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: careops
+          POSTGRES_PASSWORD: careops
+          POSTGRES_DB: careops
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U careops"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-a-secret
+      DJANGO_SECURE_COOKIES: "False"
+      DATABASE_URL: postgres://careops:careops@localhost:5432/careops
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python manage.py check
+      - name: Fail if a model change has no migration
+        run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test
+
+  build:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -f docker/Dockerfile -t careops-web:${{ github.sha }} .
+      - name: Scan image for HIGH and CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: careops-web:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Package release
+        run: |
+          mkdir dist
+          docker save careops-web:${{ github.sha }} | gzip > dist/careops-web.tar.gz
+          cp docker-compose.yml dist/
+          cd dist && sha256sum careops-web.tar.gz > careops-web.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write # lets this job request an OIDC token, nothing else does
+    env:
+      BUCKET: ${{ vars.ARTIFACTS_BUCKET }}
+      INSTANCE_ID: ${{ vars.INSTANCE_ID }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: eu-west-1
+      - name: Upload release to S3
+        run: aws s3 cp dist/ "s3://$BUCKET/releases/$GITHUB_SHA/" --recursive
+      - name: Deploy through SSM
+        run: |
+          CMD_ID=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "deploy $GITHUB_SHA" \
+            --timeout-seconds 600 \
+            --parameters "commands=[\"/usr/local/bin/careops-deploy $GITHUB_SHA\"]" \
+            --query Command.CommandId --output text)
+          for i in $(seq 1 60); do
+            STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" \
+              --instance-id "$INSTANCE_ID" --query Status --output text 2>/dev/null || echo Pending)
+            echo "status: $STATUS"
+            case "$STATUS" in
+              Success) break ;;
+              Failed|Cancelled|TimedOut)
+                aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
+                  --query '[StandardOutputContent,StandardErrorContent]' --output text
+                exit 1 ;;
+            esac
+            sleep 10
+          done
+          [ "$STATUS" = "Success" ] || { echo "timed out waiting for deploy"; exit 1; }
+      - name: Smoke test the public site
+        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://careops.tawira.co.ke/health/ready/

@@ -55,7 +55,7 @@ jobs:
       - name: Build image
         run: docker build -f docker/Dockerfile -t careops-web:${{ github.sha }} .
       - name: Scan image for HIGH and CRITICAL vulnerabilities
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: careops-web:${{ github.sha }}
           severity: CRITICAL,HIGH

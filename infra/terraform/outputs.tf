@@ -8,3 +8,11 @@ output "ssh_command" {
 output "artifacts_bucket" {
   value = aws_s3_bucket.artifacts.id
 }
+
+output "instance_id" {
+  value = aws_instance.web.id
+}
+
+output "ci_role_arn" {
+  value = aws_iam_role.ci.arn
+}

@@ -24,6 +24,7 @@ resource "aws_instance" "web" {
   subnet_id              = aws_subnet.public.id
   vpc_security_group_ids = [aws_security_group.web.id]
   key_name               = aws_key_pair.admin.key_name
+  iam_instance_profile   = aws_iam_instance_profile.ec2.name
 
   user_data                   = file("${path.module}/cloud-init.yaml")
   user_data_replace_on_change = true

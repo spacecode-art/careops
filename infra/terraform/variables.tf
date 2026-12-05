@@ -34,11 +34,11 @@ variable "ssh_public_key" {
 }
 
 variable "github_repo" {
-  description = "GitHub repository allowed to deploy, as owner/name"
+  description = "Repository allowed to deploy, as it appears in the OIDC subject claim: owner@owner_id/name@repo_id"
   type        = string
 
   validation {
-    condition     = can(regex("^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", var.github_repo))
-    error_message = "github_repo must look like owner/name."
+    condition     = can(regex("^[A-Za-z0-9-]+@[0-9]+/[A-Za-z0-9._-]+@[0-9]+$", var.github_repo))
+    error_message = "github_repo must look like owner@123/name@456 (use the gh api command in the README)."
   }
 }

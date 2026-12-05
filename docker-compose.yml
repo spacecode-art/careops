@@ -4,7 +4,7 @@ x-app: &app
   build:
     context: .
     dockerfile: docker/Dockerfile
-  image: careops-web:local
+  image: careops-web:${APP_TAG:-local}
   env_file: .env
   environment:
     DJANGO_DEBUG: ${DJANGO_DEBUG:-False}

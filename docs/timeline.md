@@ -29,5 +29,6 @@ Times are real, not rounded. All times are in EAT.
 | Start | End | Task | What I did |
 |---|---|---|---|
 | 10:00 | 12:40 | Task 6: CI identity and deployment access | Added GitHub OIDC trust and scoped CI/instance roles, attached the instance profile, and selected SSM for deployments. Applied the Terraform plan (7 added, 1 changed, 0 destroyed), confirmed the instance ID was unchanged, and verified SSM reported `Online`. |
+| 13:00 | 14:20 | Task 6: CI/CD pipeline | Set the GitHub Actions role secret and instance and bucket variables, then checked that GitHub listed the expected secret and variables. |
 
-**Total through 2026-12-05:** 22 hours 1 minute (1,321 minutes).
+**Total through 2026-12-05:** 23 hours 21 minutes (1,401 minutes).

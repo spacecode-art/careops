@@ -32,3 +32,13 @@ variable "ssh_public_key" {
   description = "Contents of the public key file (never the private key)"
   type        = string
 }
+
+variable "github_repo" {
+  description = "GitHub repository allowed to deploy, as owner/name"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", var.github_repo))
+    error_message = "github_repo must look like owner/name."
+  }
+}

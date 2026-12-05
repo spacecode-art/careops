@@ -81,3 +81,10 @@ I defined the project brief and architecture, then worked task by task on separa
 - Used for: Claude helped draft the Terraform bucket configuration and AWS CLI syntax for checking access, encryption, object hashes, and presigned URLs.
 - Checked by me: uploaded and downloaded artifact hashes matched; all four S3 Block Public Access settings were enabled; `head-object` showed `AES256` encryption; a direct unauthenticated object request returned 403; and a presigned URL returned 200 before its 20-second expiry, then 403 after waiting 25 seconds.
 - Issue encountered: Terraform reported that a saved plan was stale after the state changed. I discarded the old plan and generated a fresh one before continuing.
+
+### Task 6: IAM and deployment access
+- Used for: Claude helped draft the IAM policy JSON and Terraform for GitHub OIDC and the CI and instance roles, and compare SSM deployment with SSH.
+- Decided by me: use SSM for CI deployments instead of opening SSH to GitHub runners; keep deployer-policy changes with my default AWS user; and scope role management to the `careops-ci-*` and `careops-ec2-*` name prefixes.
+- Problems understood: the initial `put-role-policy` and SSM permission checks exposed two limits: the deployer cannot edit its own IAM policy and lacked SSM read access, so I used my default user for policy changes. My first `describe-instance-information` query ran before `apply`, so it returned no instance. I also initially tried SSH to my own public IP instead of the EC2 host and corrected the target.
+- Checked by me: `terraform apply tfplan` completed with 7 added, 1 changed, and 0 destroyed; the instance ID stayed `i-001aed1c5dc6253f6`. After waiting 90 seconds, SSM reported the instance `Online`.
+- One thing I can explain: the OIDC `sub` condition binds role assumption to this repository's `main` branch, so a workflow from a fork or another branch cannot assume the CI role.

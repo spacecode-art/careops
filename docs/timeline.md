@@ -23,3 +23,11 @@ Times are real, not rounded. All times are in EAT.
 | 21:40 | 23:30 | Task 4: S3 artifact bucket | Provisioned the private, versioned S3 bucket; checked object hashes and encryption, confirmed anonymous access returned 403, and verified a presigned URL expired (200 before expiry, 403 afterward). Replaced a stale Terraform plan with a fresh plan. |
 
 **Total through 2026-12-04:** 19 hours 21 minutes (1,161 minutes).
+
+## 2026-12-05
+
+| Start | End | Task | What I did |
+|---|---|---|---|
+| 10:00 | 12:40 | Task 6: CI identity and deployment access | Added GitHub OIDC trust and scoped CI/instance roles, attached the instance profile, and selected SSM for deployments. Applied the Terraform plan (7 added, 1 changed, 0 destroyed), confirmed the instance ID was unchanged, and verified SSM reported `Online`. |
+
+**Total through 2026-12-05:** 22 hours 1 minute (1,321 minutes).

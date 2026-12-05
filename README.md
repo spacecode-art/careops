@@ -13,7 +13,7 @@ The app is deliberately small. This repo is my DevOps assessment for Savannah In
 | 3 | EC2, SSH, static IP, Nginx, cloud-init | `infra/terraform/`, `infra/ansible/` | Done |
 | 4 | S3 storage and access control | `infra/terraform/storage.tf` | Done |
 | 5 | Infrastructure as code (Terraform) | `infra/terraform/` | Done |
-| 6 | CI/CD with GitHub Actions | `.github/workflows/` | Not started |
+| 6 | CI/CD with GitHub Actions | `.github/workflows/`, `infra/terraform/iam.tf` | In progress |
 | 7 | Monitoring, alerts, incident response | `monitoring/`, `docs/runbook.md` | Not started |
 | Bonus | KVM virtual machine | `docs/` | Not started |
 
@@ -43,6 +43,8 @@ Or from the repository root with Docker Compose, which starts the app and Postgr
 ## Deploy to the server
 
 Terraform creates the host and its networking; Ansible installs Docker, configures Nginx, and deploys the app. Set the required Terraform values, then apply the infrastructure and point the domain's A record to the resulting Elastic IP:
+
+Prerequisite: before the first Terraform apply, run `infra/iam/bootstrap-deployer.sh YOUR_IAM_USERNAME` once with your administrator's default AWS CLI profile, replacing the placeholder with your IAM user name. This creates the deployer role and its policy outside Terraform.
 
     cd infra/terraform
     cp terraform.tfvars.example terraform.tfvars   # set admin_cidr and ssh_public_key
@@ -88,7 +90,7 @@ flowchart LR
     dev -->|"push, pull request"| repo
     repo --> ci
     ci -->|"OIDC role"| s3
-    ci -->|"deploy over SSH"| ec2
+    ci -->|"SSM Run Command"| ec2
     ec2 -.->|"pull artifact"| s3
     visitor -->|"HTTPS"| nginx
     nginx -->|"127.0.0.1:8000"| web
@@ -113,7 +115,7 @@ Nginx reaches the app through `127.0.0.1:8000`; the database is not published to
 
 ## Docs
 
-- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design, 0007 infrastructure baseline, 0008 Ansible and TLS, 0009 artifact bucket)
+- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design, 0007 infrastructure baseline, 0008 Ansible and TLS, 0009 artifact bucket, 0010 CI identity and SSM deploy channel)
 - `docs/ai-usage.md` where and how I used AI, per task
 - `docs/timeline.md` time actually spent
 - `docs/runbook.md` incident response (Task 7)

@@ -13,7 +13,7 @@ The app is deliberately small. This repo is my DevOps assessment for Savannah In
 | 3 | EC2, SSH, static IP, Nginx, cloud-init | `infra/terraform/`, `infra/ansible/` | Done |
 | 4 | S3 storage and access control | `infra/terraform/storage.tf` | Done |
 | 5 | Infrastructure as code (Terraform) | `infra/terraform/` | Done |
-| 6 | CI/CD with GitHub Actions | `.github/workflows/` | In progress (first workflow run pending) |
+| 6 | CI/CD with GitHub Actions | `.github/workflows/` | Done |
 | 7 | Monitoring, alerts, incident response | `monitoring/`, `docs/runbook.md` | Not started |
 | Bonus | KVM virtual machine | `docs/` | Not started |
 
@@ -121,3 +121,11 @@ Nginx reaches the app through `127.0.0.1:8000`; the database is not published to
 - `docs/ai-usage.md` where and how I used AI, per task
 - `docs/timeline.md` time actually spent
 - `docs/runbook.md` incident response (planned for Task 7)
+
+## Before running Terraform
+
+GitHub puts the numeric owner and repository IDs in the OIDC token, so `github_repo` in `terraform.tfvars` has to use them. Get yours with:
+
+    gh api repos/<owner>/careops --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
+
+The deployer role is created once by an admin user with `infra/iam/bootstrap-deployer.sh`.

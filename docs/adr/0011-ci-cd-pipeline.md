@@ -21,3 +21,4 @@ Building once in CI means the server gets the same image that passed the tests a
 - A fresh server needs a pipeline run after Ansible to get the app.
 - Trivy with ignore-unfixed can still fail the build when a base image gets a new fixable CVE. That is intended.
 - Actions are pinned to version tags, not commit SHAs. SHA pinning is future work.
+- The runtime image runs an OS package upgrade at build time to clear fixable CVEs that Trivy flagged. Builds pick up security patches, but they are not byte-for-byte reproducible. Pinning the base image by digest and updating it deliberately is the stricter option.

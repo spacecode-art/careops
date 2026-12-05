@@ -1,34 +1,40 @@
 # Time log
 
-Times are real, not rounded. All times are in EAT.
+Times are recorded in EAT.
 
 ## 2026-12-03
 
-| Start | End | Task | What I did |
-|---|---|---|---|
-| 05:00 | 07:40 | Setup | Initialized the repository and remote, chose AWS eu-west-1, set up the scoped deployer role, and recorded the region and role decisions in ADRs. |
-| 08:00 | 10:22 | Django scaffold | Created the Django project and core app, pinned dependencies, and configured environment-based settings, PostgreSQL, Prometheus, WhiteNoise, static files, and production defaults. |
-| 10:40 | 11:41 | Models and admin | Added Facility, Department, Service, and Appointment models, validation and database constraints; created the initial migration, configured Django Admin, and added model tests. |
-| 11:43 | 12:23 | Public site | Added server-rendered home, facility, service, and appointment pages; appointment form validation; demo seed command; templates and static assets; view tests; and ADR 0003. |
-| 12:30 | 13:30 | Public API | Added API settings, serializers, facility and service endpoints, public appointment submission, API tests, and ADR 0004. |
-| 13:35 | 14:30 | Health and metrics | Added liveness and readiness endpoints, Prometheus metrics wiring, health/metrics tests, and ADR 0005. |
-| 14:40 | 16:36 | Docker | Added and validated the Dockerfile and Compose setup; built and started the app, database, and migration services; checked container health, migrations, readiness, and metrics; verified the app runs as a non-root user with a read-only filesystem and no `.env` in the image; tested readiness and liveness while PostgreSQL was stopped; seeded demo data and created a local superuser. |
-| 17:24 | 18:42 | Terraform infrastructure baseline | Provisioned the VPC, EC2 host, security group, and Elastic IP; checked DNS and the Nginx landing page; verified cloud-init completion, firewall rules, and SSH hardening over SSH; confirmed port 8000 was not reachable from my client. |
+| Start | End | Duration | Session | Work completed |
+|---|---|---:|---|---|
+| 05:00 | 07:40 | 2h 40m | Setup | Set up the repository and AWS region; created the scoped deployer role and recorded the initial decisions. |
+| 08:00 | 10:22 | 2h 22m | Django scaffold | Created the Django project and configured environment settings, PostgreSQL, metrics, static files, and production defaults. |
+| 10:40 | 11:41 | 1h 1m | Models and admin | Added the core models, validation, migration, admin setup, and model tests. |
+| 11:43 | 12:23 | 40m | Public site | Built the public pages and appointment form, added demo seeding and view tests, and recorded ADR 0003. |
+| 12:30 | 13:30 | 1h | Public API | Added facility, service, and appointment API endpoints and tests; recorded ADR 0004. |
+| 13:35 | 14:30 | 55m | Health and metrics | Added health endpoints and Prometheus metrics, with tests and ADR 0005. |
+| 14:40 | 16:36 | 1h 56m | Docker | Built and checked the Compose stack, including migrations, health, metrics, non-root execution, and read-only filesystem behavior. |
+| 17:24 | 18:42 | 1h 18m | Infrastructure baseline | Provisioned the VPC and EC2 host; checked DNS, the landing page, cloud-init, firewall, SSH settings, and that port 8000 was unreachable externally. |
+
+**Logged for the day: 11h 52m (712 minutes).**
 
 ## 2026-12-04
 
-| Start | End | Task | What I did |
-|---|---|---|---|
-| 15:00 | 20:39 | Ansible deployment and docs | Deployed Docker, Nginx, and the Django app with Ansible; verified HTTP redirects to HTTPS, the site returns HTTP/2 200, `/metrics` is blocked, and readiness reports the database is healthy. Updated and reviewed the README deployment steps, AI-use notes, and ADR 0008. |
-| 21:40 | 23:30 | Task 4: S3 artifact bucket | Provisioned the private, versioned S3 bucket; checked object hashes and encryption, confirmed anonymous access returned 403, and verified a presigned URL expired (200 before expiry, 403 afterward). Replaced a stale Terraform plan with a fresh plan. |
+| Start | End | Duration | Session | Work completed |
+|---|---|---:|---|---|
+| 15:00 | 20:39 | 5h 39m | Ansible deployment | Configured Docker, Nginx, TLS, and the app with Ansible; checked HTTPS, readiness, and that metrics were not public. Updated the README and ADR 0008. |
+| 21:40 | 23:30 | 1h 50m | S3 artifact bucket | Created the private versioned bucket; checked hashes, encryption, denied public access, and presigned URL expiry. Replaced a stale Terraform plan. |
 
-**Total through 2026-12-04:** 19 hours 21 minutes (1,161 minutes).
+**Logged for the day: 7h 29m (449 minutes).**
+**Logged total through this date: 19h 21m (1,161 minutes).**
 
 ## 2026-12-05
 
-| Start | End | Task | What I did |
-|---|---|---|---|
-| 10:00 | 12:40 | Task 6: CI identity and deployment access | Added GitHub OIDC trust and scoped CI/instance roles, attached the instance profile, and selected SSM for deployments. Applied the Terraform plan (7 added, 1 changed, 0 destroyed), confirmed the instance ID was unchanged, and verified SSM reported `Online`. |
-| 13:00 | 14:20 | Task 6: CI/CD pipeline | Set the GitHub Actions role secret and instance and bucket variables, then checked that GitHub listed the expected secret and variables. |
+| Start | End | Duration | Session | Work completed |
+|---|---|---:|---|---|
+| 10:00 | 12:40 | 2h 40m | CI identity and deployment access | Added GitHub OIDC and scoped CI and instance roles; applied the plan and confirmed the instance remained the same and SSM was online. |
+| 13:00 | 14:20 | 1h 20m | CI/CD setup | Added the GitHub Actions secret and variables, then confirmed GitHub listed them. |
+| 14:40 | 15:30 | 50m | Pipeline troubleshooting and deploy | Fixed the Trivy action reference and OIDC trust configuration. Confirmed the pipeline deployed successfully: `/health/ready/` reported the database was healthy, and `/opt/careops/.current` contained `e5df9951dc8e7aa867765eb3019cf94d6acfc6e1`. |
 
-**Total through 2026-12-05:** 23 hours 21 minutes (1,401 minutes).
+**Logged for the day: 4h 50m (290 minutes).**
+
+**Logged total through this date: 24h 11m (1,451 minutes).**

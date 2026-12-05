@@ -6,7 +6,7 @@ Status: accepted
 The pipeline (Task 6) must upload build artifacts to S3 and make the server deploy them. GitHub runner IPs change, and SSH is restricted to one admin address. Long-lived AWS keys in GitHub would be a standing risk.
 
 ## Decision
-- A GitHub OIDC provider and a role, `careops-ci-deploy`. Only workflows on the main branch of this repository can assume it, and sessions last one hour.
+- A GitHub OIDC provider and a role, `careops-ci-deploy`. Only workflows on the main branch of this repository can assume it. The repository is identified by owner ID and repository ID, not just by name, so a renamed or recreated repository cannot inherit access. Sessions last one hour.
 - The CI role can upload to `releases/*` and run one SSM document on the web instance. It cannot touch bucket settings or other instances.
 - The server has its own role, `careops-ec2-instance`. It can read `releases/*` and register with SSM, nothing else.
 - Deploys run through SSM Run Command, so port 22 stays closed to the internet.

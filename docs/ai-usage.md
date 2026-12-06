@@ -96,3 +96,10 @@ I defined the project brief and architecture, then worked task by task on separa
   gh variable set ARTIFACTS_BUCKET --body "$(terraform output -raw artifacts_bucket)"
   gh secret list && gh variable list
   ```
+
+### Task 7: Monitoring and incident response
+- I set up the monitoring stack and alerts. I used AI to help with first drafts of the Compose file, rules, dashboard, and Alertmanager config, then deployed and corrected them.
+- The dashboard first failed to load because `dashboards.yml` was empty; I found that with `ls -la` and `wc -c`. The inhibit rule was missing on the server, so one test sent three emails. I found it with `grep` and deployed the rule.
+- In the 6 Dec EAT stop test, the app stopped at 13:19:57. Emails arrived for `AppDown` at 13:21, `NotReady` at 13:22, and `SiteUnreachable` at 13:23; Gmail shows only the minute. I restored the app at 13:36:44 (16m 47s downtime). The `NotReady` resolved email arrived at 13:37; I did not check the other two. An earlier stop at 23:35 EAT on 5 Dec (20:35 UTC) ended before any alert fired.
+- In the database-only test I stopped `careops-db-1` at 14:44:49 EAT and left the app running. `AppDown` stayed green. `NotReady`, `SiteUnreachable` and `HighErrorRate` emailed at 14:47, 14:48 and 14:51. I restored the database at 14:53:45, and the resolved emails arrived at 14:57, 14:58 and 15:01. The AI had told me `SiteUnreachable` would stay green and it was wrong: the home page needs the database, so the public probe failed too. I caught it on the Prometheus alerts page and confirmed it in the app logs, which show the home page returning 500 to the blackbox exporter two seconds after the stop.
+- The tests, the times and the decisions in the runbook are mine. Claude drafted the wording and I reviewed it.

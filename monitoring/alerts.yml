@@ -1,0 +1,73 @@
+groups:
+  - name: careops
+    rules:
+      - alert: AppDown
+        expr: up{job="careops-web"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "CareOps app is not answering metric scrapes"
+          runbook: "docs/runbook.md#appdown"
+
+      - alert: NotReady
+        expr: probe_success{job="probe-ready"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "/health/ready/ is failing, most likely the database"
+          runbook: "docs/runbook.md#notready"
+
+      - alert: SiteUnreachable
+        expr: probe_success{job="probe-public"} == 0
+        for: 3m
+        labels: { severity: critical }
+        annotations:
+          summary: "The public HTTPS site is not reachable (Nginx, TLS or DNS)"
+          runbook: "docs/runbook.md#siteunreachable"
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(django_http_responses_total_by_status_total{status=~"5.."}[5m]))
+            / sum(rate(django_http_responses_total_by_status_total[5m])) > 0.05
+          and sum(rate(django_http_responses_total_by_status_total[5m])) > 0.02
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "More than 5% of responses are 5xx"
+          runbook: "docs/runbook.md#higherrorrate"
+
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(django_http_requests_latency_including_middlewares_seconds_bucket[5m]))) > 1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "95th percentile response time is above 1 second"
+          runbook: "docs/runbook.md#highlatency"
+
+      - alert: DiskAlmostFull
+        expr: |
+          node_filesystem_avail_bytes{mountpoint="/",fstype=~"ext4|xfs"}
+            / node_filesystem_size_bytes{mountpoint="/",fstype=~"ext4|xfs"} < 0.15
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Root disk has less than 15% free"
+          runbook: "docs/runbook.md#diskalmostfull"
+
+      - alert: MemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Less than 10% of memory is available"
+          runbook: "docs/runbook.md#memorylow"
+
+      - alert: CertificateExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry{job="probe-public"} - time() < 14 * 86400
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "TLS certificate expires in under 14 days, so renewal is failing"
+          runbook: "docs/runbook.md#certificateexpiringsoon"

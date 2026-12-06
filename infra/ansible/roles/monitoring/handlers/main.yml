@@ -1,0 +1,4 @@
+- name: Restart monitoring
+  ansible.builtin.command: docker compose restart
+  args:
+    chdir: /opt/careops-monitoring

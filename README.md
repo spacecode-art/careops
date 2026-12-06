@@ -14,12 +14,12 @@ The app is deliberately small. This repo is my DevOps assessment for Savannah In
 | 4 | S3 storage and access control | `infra/terraform/storage.tf` | Done |
 | 5 | Infrastructure as code (Terraform) | `infra/terraform/` | Done |
 | 6 | CI/CD with GitHub Actions | `.github/workflows/` | Done |
-| 7 | Monitoring, alerts, incident response | `monitoring/`, `docs/runbook.md` | Not started |
+| 7 | Monitoring, alerts, incident response | `monitoring/`, `infra/ansible/roles/monitoring/`, `docs/runbook.md` | Done |
 | Bonus | KVM virtual machine | `docs/` | Not started |
 
 ## Stack
 
-Django 5.2, Django REST Framework, PostgreSQL, Gunicorn, Nginx, Docker, AWS (eu-west-1), Terraform, Ansible, and GitHub Actions. Prometheus and Grafana monitoring is planned for Task 7; the app already exposes metrics.
+Django 5.2, Django REST Framework, PostgreSQL, Gunicorn, Nginx, Docker, AWS (eu-west-1), Terraform, Ansible, and GitHub Actions. Prometheus, Grafana, Node Exporter, Blackbox Exporter, and Alertmanager monitor the app and host.
 
 ## Run it locally
 
@@ -54,7 +54,8 @@ Prerequisite: run `infra/iam/bootstrap-deployer.sh YOUR_IAM_USERNAME` once with 
     cp inventory.ini.example inventory.ini         # set the host IP
     ansible-galaxy collection install -r requirements.yml
     cp group_vars/all/secrets.yml.example group_vars/all/secrets.yml
-    # Set a generated Django secret key and a strong PostgreSQL password
+    # Set django_secret_key, postgres_password, grafana_admin_password,
+    # alert_email, alert_smtp_password, and certbot_email in secrets.yml
     ansible-playbook site.yml
 
 Before deploying, set Ansible's `artifacts_bucket` to the bucket name from `terraform output`. Add the CI role ARN as the `AWS_ROLE_ARN` GitHub Actions secret, and set `INSTANCE_ID` and `ARTIFACTS_BUCKET` as repository variables. After Ansible prepares the host, merge a pull request into `main` to trigger deployment, or run `ci-cd` manually from the Actions tab on `main`.
@@ -64,7 +65,7 @@ The app is served at <https://careops.tawira.co.ke>. Run `terraform destroy` whe
 
 ## Architecture
 
-Teal boxes exist today. Grey dashed boxes are planned and get updated as each task is finished.
+The diagram shows the components currently deployed.
 
 ```mermaid
 flowchart LR
@@ -85,6 +86,9 @@ flowchart LR
                 db[("PostgreSQL container")]
                 prom["Prometheus"]
                 graf["Grafana"]
+                nodeexp["Node Exporter"]
+                blackbox["Blackbox Exporter"]
+                alertmanager["Alertmanager"]
             end
         end
     end
@@ -98,15 +102,16 @@ flowchart LR
     nginx -->|"127.0.0.1:8000"| web
     web --> db
     prom -->|"scrape /metrics"| web
+    prom -->|"scrape host metrics"| nodeexp
+    prom -->|"probe readiness and public site"| blackbox
+    prom -->|"send alerts"| alertmanager
     graf --> prom
 
     classDef built fill:#ccfbf1,stroke:#0f766e,color:#134e4a
-    classDef planned fill:#f3f4f6,stroke:#9ca3af,stroke-dasharray:4 3,color:#374151
-    class web,db,repo,nginx,visitor,dev,s3,ci built
-    class prom,graf planned
+    class web,db,repo,nginx,visitor,dev,s3,ci,prom,graf,nodeexp,blackbox,alertmanager built
 ```
 
-Nginx reaches the app through `127.0.0.1:8000`; the database is not published to the host. Nginx returns 404 for public `/metrics` requests. Prometheus scraping is planned (ADR 0005, ADR 0006).
+Nginx reaches the app through `127.0.0.1:8000`; the database is not published to the host. Nginx returns 404 for public `/metrics` requests. Monitoring services listen on localhost; reach Grafana, Prometheus, and Alertmanager through an SSH tunnel (ADR 0012).
 
 ## How I work in this repo
 
@@ -117,10 +122,10 @@ Nginx reaches the app through `127.0.0.1:8000`; the database is not published to
 
 ## Docs
 
-- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design, 0007 infrastructure baseline, 0008 Ansible and TLS, 0009 artifact bucket, 0010 CI identity and SSM deploy channel, 0011 CI/CD pipeline)
+- `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design, 0007 infrastructure baseline, 0008 Ansible and TLS, 0009 artifact bucket, 0010 CI identity and SSM deploy channel, 0011 CI/CD pipeline, 0012 monitoring)
 - `docs/ai-usage.md` where and how I used AI, per task
 - `docs/timeline.md` time actually spent
-- `docs/runbook.md` incident response (planned for Task 7)
+- `docs/runbook.md` incident response
 
 ## Before running Terraform
 

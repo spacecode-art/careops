@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: careops
+    folder: CareOps
+    type: file
+    options:
+      path: /var/lib/careops-dashboards

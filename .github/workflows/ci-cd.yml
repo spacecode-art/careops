@@ -47,8 +47,25 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test
 
+  monitoring-config:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Prometheus config and alert rules
+        run: |
+          docker run --rm -v "$PWD/monitoring:/etc/prometheus:ro" \
+            --entrypoint promtool prom/prometheus:v3.5.0 check config /etc/prometheus/prometheus.yml
+          docker run --rm -v "$PWD/monitoring:/etc/prometheus:ro" \
+            --entrypoint promtool prom/prometheus:v3.5.0 check rules /etc/prometheus/alerts.yml
+      - name: Grafana files are not empty and the dashboard is valid JSON
+        run: |
+          for f in monitoring/grafana/datasource.yml monitoring/grafana/dashboards.yml; do
+            test -s "$f" || { echo "$f is empty"; exit 1; }
+          done
+          python3 -c "import json; json.load(open('monitoring/grafana/dashboards/careops.json'))"
+
   build:
-    needs: test
+    needs: [test, monitoring-config]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

@@ -6,16 +6,16 @@ The app is deliberately small. This repo is my DevOps assessment for Savannah In
 
 ## How the assessment maps to this repo
 
-| Task | What | Where | Status |
-|---|---|---|---|
-| 1 | Version control, web app + database | `app/`, git history | Done |
-| 2 | Docker | `docker/`, `docker-compose.yml` | Done |
-| 3 | EC2, SSH, static IP, Nginx, cloud-init | `infra/terraform/`, `infra/ansible/` | Done |
-| 4 | S3 storage and access control | `infra/terraform/storage.tf` | Done |
-| 5 | Infrastructure as code (Terraform) | `infra/terraform/` | Done |
-| 6 | CI/CD with GitHub Actions | `.github/workflows/` | Done |
-| 7 | Monitoring, alerts, incident response | `monitoring/`, `infra/ansible/roles/monitoring/`, `docs/runbook.md` | Done |
-| Bonus | KVM virtual machine | `docs/` | Not started |
+| Task | What | Where |
+|---|---|---|
+| 1 | Version control, web app + database | `app/`, git history |
+| 2 | Docker | `docker/`, `docker-compose.yml` |
+| 3 | EC2, SSH, static IP, Nginx, cloud-init | `infra/terraform/`, `infra/ansible/` |
+| 4 | S3 storage and access control | `infra/terraform/storage.tf` |
+| 5 | Infrastructure as code (Terraform) | `infra/terraform/` |
+| 6 | CI/CD with GitHub Actions | `.github/workflows/` |
+| 7 | Monitoring, alerts, incident response | `monitoring/`, `infra/ansible/roles/monitoring/`, `docs/runbook.md` |
+| Bonus | KVM virtual machine | `docs/` |
 
 ## Stack
 

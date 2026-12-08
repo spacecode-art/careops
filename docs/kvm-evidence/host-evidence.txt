@@ -1,0 +1,100 @@
+### Host evidence
+Tue Dec  8 11:26:42 AM EAT 2026
+kali
+
+# VM state
+ Id   Name          State
+-----------------------------
+ 2    careops-kvm   running
+
+
+# KVM modules
+kvm_intel             446464  4
+kvm                  1540096  3 kvm_intel
+irqbypass              16384  1 kvm
+
+# VM details
+Id:             2
+Name:           careops-kvm
+UUID:           7e9a971d-d02b-4a4e-af14-332ddc5870e2
+OS Type:        hvm
+State:          running
+CPU(s):         2
+CPU time:       126.1s
+Max memory:     2097152 KiB
+Used memory:    2097152 KiB
+Persistent:     yes
+Autostart:      disable
+Autostart Once: disable
+Managed save:   no
+Security model: apparmor
+Security DOI:   0
+Security label: libvirt-7e9a971d-d02b-4a4e-af14-332ddc5870e2 (enforcing)
+
+
+# Disks
+ Target   Source
+-----------------------------------------------------
+ vda      /var/lib/libvirt/images/careops-kvm.qcow2
+ sda      /var/lib/libvirt/images/seed.iso
+
+
+# Network
+ Interface   Type      Source    Model    MAC
+-------------------------------------------------------------
+ vnet1       network   default   virtio   52:54:00:e0:5f:75
+
+
+# IP address
+ Name    MAC address         Protocol   Address
+------------------------------------------------------------
+ vnet1   52:54:00:e0:5f:75   ipv4       192.168.122.170/24
+
+
+# Disk chain
+image: /var/lib/libvirt/images/careops-kvm.qcow2
+file format: qcow2
+virtual size: 20 GiB (21474836480 bytes)
+disk size: 1.55 GiB
+cluster_size: 65536
+backing file: /var/lib/libvirt/images/noble-base.img
+backing file format: qcow2
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       before-docs      0.991 GiB 2026-12-08 11:05:57  0000:20:43.951         --
+Format specific information:
+    compat: 1.1
+    compression type: zlib
+    lazy refcounts: false
+    refcount bits: 16
+    corrupt: false
+    extended l2: false
+Child node '/file':
+    filename: /var/lib/libvirt/images/careops-kvm.qcow2
+    protocol type: file
+    file length: 1.55 GiB (1661665280 bytes)
+    disk size: 1.55 GiB
+
+image: /var/lib/libvirt/images/noble-base.img
+file format: qcow2
+virtual size: 3.5 GiB (3758096384 bytes)
+disk size: 593 MiB
+cluster_size: 65536
+Format specific information:
+    compat: 1.1
+    compression type: zlib
+    lazy refcounts: false
+    refcount bits: 16
+    corrupt: false
+    extended l2: false
+Child node '/file':
+    filename: /var/lib/libvirt/images/noble-base.img
+    protocol type: file
+    file length: 593 MiB (621284352 bytes)
+    disk size: 593 MiB
+
+# Snapshots
+ Name          Creation Time               State
+----------------------------------------------------
+ before-docs   2026-12-08 11:05:57 +0300   running
+

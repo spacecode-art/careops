@@ -1,0 +1,31 @@
+### VM evidence
+Tue Dec  8 08:26:14 UTC 2026
+careops-kvm
+
+# OS
+Ubuntu 24.04.5 LTS
+
+# CPUs
+2
+
+# Memory
+               total        used        free      shared  buff/cache   available
+Mem:           1.9Gi       322Mi       1.1Gi       1.1Mi       648Mi       1.6Gi
+Swap:             0B          0B          0B
+
+# Disk
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        19G  1.9G   17G  11% /
+
+# Virtualization
+kvm
+
+# cloud-init
+status: done
+
+# guest agent
+active
+
+# SSH settings
+permitrootlogin no
+passwordauthentication no

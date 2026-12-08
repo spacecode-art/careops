@@ -58,3 +58,14 @@ Times are recorded in EAT.
 **Logged for the day: 1h 40m (100 minutes).**
 
 **Logged total through this date: 33h 03m (1,983 minutes).**
+
+## Bonus KVM time
+
+**Date:** 2026-12-08
+
+| Start | End | Duration | Session | Work completed |
+|---|---|---:|---|---|
+| 09:00 | 11:43 | 2h 43m | Bonus: KVM | Built and verified the KVM virtual machine. Captured host output at 11:26 EAT and VM output at 08:26 UTC; see the [KVM task notes](kvm.md). |
+
+**Logged for the day: 2h 43m (163 minutes).**
+**Logged total through this date: 35h 46m (2,146 minutes).**

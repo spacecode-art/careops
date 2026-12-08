@@ -124,6 +124,8 @@ Nginx reaches the app through `127.0.0.1:8000`; the database is not published to
 
 - `docs/adr/` architecture decision records (0001 region, 0002 deployer role, 0003 server-rendered UI, 0004 no visitor accounts, 0005 health checks, 0006 container design, 0007 infrastructure baseline, 0008 Ansible and TLS, 0009 artifact bucket, 0010 CI identity and SSM deploy channel, 0011 CI/CD pipeline, 0012 monitoring)
 - `docs/ai-usage.md` where and how I used AI, per task
+- `docs/ai-reflection.md` answers to the AI reflection questions
+- `docs/tasks.md` approach and challenges, per task
 - `docs/timeline.md` time actually spent
 - `docs/kvm.md` KVM setup, evidence and challenges; links to its AI-use and time entries
 - `docs/runbook.md` incident response

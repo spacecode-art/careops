@@ -67,3 +67,6 @@ Both were captured on 8 Dec 2026. The VM log is in UTC and the host log is in EA
 ## AI use and time
 
 AI use is recorded in the [AI usage notes for this task](ai-usage.md#bonus-kvm), and time is recorded in the [KVM timeline entry](timeline.md#bonus-kvm-time).
+
+## Seed files
+The cloud-init files used for this VM are in `infra/kvm/seed/` (`user-data` with my public key, and `meta-data`).

@@ -14,11 +14,11 @@ More detail is in the [AI usage notes](ai-usage.md).
 
 ## 2. Which tools or workflow framework did you use?
 
-Claude. No Superpowers, GSD, Spec Kit, OpenSpec or BMAD. I wrote the brief, then used one branch and PR per feature, with squash merges. I ran the commands, Claude suggested file contents templates and commands.
+Claude. No Superpowers, GSD, Spec Kit, OpenSpec or BMAD. I wrote the brief, then used one branch and PR per feature, with squash merges. Claude suggested file contents, templates and commands, and I ran and checked them myself.
 
 ## 3. One AI suggestion that improved the work
 
-Using SSM for deployment means GitHub Actions does not need SSH access to the host, so port 22 can stay closed. I checked the role and confirmed the pipeline could deploy.
+I had decided to use OIDC instead of stored AWS keys. I asked Claude how GitHub Actions could deploy to the server without opening SSH to GitHub's changing IP addresses. It suggested SSM Run Command, so the pipeline needs no SSH access and port 22 stays closed. I checked the role's permissions and confirmed the pipeline could deploy.
 
 ## 4. One time AI was wrong
 

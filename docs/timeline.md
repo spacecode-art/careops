@@ -65,7 +65,9 @@ Times are recorded in EAT.
 
 | Start | End | Duration | Session | Work completed |
 |---|---|---:|---|---|
-| 09:00 | 11:43 | 2h 43m | Bonus: KVM | Built and verified the KVM virtual machine. Captured host output at 11:26 EAT and VM output at 08:26 UTC; see the [KVM task notes](kvm.md). |
+| 00:15 | 00:30 | 15m | Bonus: KVM setup | Created seed folder; started the image download (later found incomplete). |
+| 08:00 | 09:41 | 1h 41m | Bonus: KVM | libvirt network, cloud-init seed, first VM, boot failure, resumed download (about 61 min waiting). |
+| 10:45 | 11:43 | 58m | Bonus: KVM | Recreated VM, SSH, hardening, evidence (host 11:26 EAT, VM 08:26 UTC), write-up; see the [KVM task notes](kvm.md). |
 
-**Logged for the day: 2h 43m (163 minutes).**
-**Logged total through this date: 35h 46m (2,146 minutes).**
+**Logged for the day: 2h 54m (174 minutes).**
+**Logged total through this date: 35h 57m (2,157 minutes).**

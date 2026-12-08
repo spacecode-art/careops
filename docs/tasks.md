@@ -44,4 +44,4 @@ Grafana provisioning had an empty `dashboards.yml`; the inhibit rule was missing
 
 ## Bonus: KVM
 
-Not completed.
+Completed; see the [KVM task notes](kvm.md) and its linked evidence.
